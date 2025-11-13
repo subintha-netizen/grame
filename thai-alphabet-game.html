@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';">
+    <title>เกมฝึกเขียนอักษรไทย ก-ฮ | Thai Alphabet Learning Game</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Sarabun', 'Noto Sans Thai', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 1200px;
+            width: 100%;
+            padding: 30px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header p {
+            color: #666;
+            font-size: clamp(1rem, 3vw, 1.2rem);
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            background: #f8f9fa;
+            border: 2px solid #667eea;
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+            color: #667eea;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+        }
+
+        .alphabet-panel {
+            background: #f8f9fa;
+            border-radius: 20px;
+            padding: 20px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .alphabet-panel h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .alphabet-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+            gap: 10px;
+        }
+
+        .alphabet-item {
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            font-size: 1.8em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .alphabet-item:hover {
+            transform: scale(1.1);
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .alphabet-item:focus-visible {
+            outline: 3px solid #ffd700;
+            outline-offset: 2px;
+        }
+
+        .alphabet-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+            transform: scale(1.15);
+        }
+
+        .alphabet-item.completed {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+        }
+
+        .alphabet-item.completed::after {
+            content: "✓";
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #2e7d32;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .practice-panel {
+            background: #f8f9fa;
+            border-radius: 20px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .current-letter {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .letter-display {
+            font-size: 8em;
+            color: #667eea;
+            font-weight: bold;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.1);
+            margin: 10px 0;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .letter-info {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .letter-info p {
+            font-size: 1.1em;
+            color: #555;
+            margin: 5px 0;
+        }
+
+        .letter-info strong {
+            color: #667eea;
+        }
+
+        .canvas-container {
+            position: relative;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .guide-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            opacity: 0.3;
+            font-size: 12em;
+            color: #667eea;
+            font-weight: bold;
+            line-height: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        .guide-overlay.hidden {
+            opacity: 0;
+        }
+
+        .guide-toggle {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 0.9em;
+            color: #667eea;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .guide-toggle:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        #drawingCanvas {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            cursor: crosshair;
+            touch-action: none;
+            display: block;
+            background: white;
+            width: 100%;
+            height: auto;
+            max-width: 500px;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            font-family: inherit;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn:focus-visible {
+            outline: 3px solid #ffd700;
+            outline-offset: 2px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+            color: white;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            filter: grayscale(100%);
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50 0%, #8bc34a 100%);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            min-width: 30px;
+        }
+
+        .stroke-order {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stroke-order h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .stroke-tips {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .stroke-tip {
+            background: #e3f2fd;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            color: #1976d2;
+        }
+
+        .feedback-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            padding: 30px 40px;
+            border-radius: 20px;
+            font-size: 1.5em;
+            font-weight: bold;
+            animation: fadeIn 0.5s ease;
+            display: none;
+            z-index: 500;
+            min-width: 300px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .feedback-message.success {
+            background: #c8e6c9;
+            color: #2e7d32;
+            display: block;
+        }
+
+        .feedback-message.error {
+            background: #ffcdd2;
+            color: #c62828;
+            display: block;
+        }
+
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            animation: confetti-fall 3s ease-out forwards;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .sound-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 1.5em;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .sound-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .sound-toggle:focus-visible {
+            outline: 3px solid #ffd700;
+            outline-offset: 2px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            animation: slideIn 0.5s ease;
+        }
+
+        .modal-content h2 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .modal-content p {
+            font-size: 1.3em;
+            color: #555;
+            margin-bottom: 30px;
+        }
+
+        .trophy {
+            font-size: 5em;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .hint-button {
+            background: linear-gradient(135deg, #ffd54f 0%, #ffb300 100%);
+            color: #333;
+        }
+
+        .scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .scrollbar::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+
+        .level-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #333;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .instructions {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border-left: 5px solid #2196f3;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            max-height: 60px;
+            overflow: hidden;
+        }
+
+        .instructions.expanded {
+            max-height: 400px;
+            cursor: default;
+        }
+
+        .instructions h4 {
+            color: #1976d2;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .instructions h4::after {
+            content: "▼";
+            font-size: 0.8em;
+            transition: transform 0.3s ease;
+        }
+
+        .instructions.expanded h4::after {
+            transform: rotate(180deg);
+        }
+
+        .instructions ul {
+            margin-left: 20px;
+            color: #555;
+            margin-top: 10px;
+        }
+
+        .instructions li {
+            margin: 5px 0;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+
+            .confetti {
+                display: none;
+            }
+
+            .letter-display {
+                animation: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            #drawingCanvas {
+                aspect-ratio: 1 / 1;
+            }
+
+            .guide-overlay {
+                font-size: 8em;
+            }
+        }
+
+        .keyboard-shortcuts {
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 10px;
+            font-size: 0.85em;
+            color: #666;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <button class="sound-toggle" id="soundToggle" title="เปิด/ปิดเสียง" aria-label="สลับเปิดปิดเสียง">🔊</button>
+
+    <div class="game-container">
+        <div class="header">
+            <h1>🎮 เกมฝึกเขียนอักษรไทย ก-ฮ</h1>
+            <p>เรียนรู้การเขียนพยัญชนะไทยอย่างสนุกสนาน</p>
+            <span class="level-badge" id="levelBadge">ระดับ: เริ่มต้น</span>
+        </div>
+
+        <div class="instructions" id="instructions" role="button" tabindex="0" aria-expanded="false">
+            <h4>📖 วิธีเล่น</h4>
+            <ul>
+                <li>เลือกตัวอักษรที่ต้องการฝึกจากด้านซ้าย</li>
+                <li>ใช้เมาส์หรือนิ้วสัมผัสวาดตัวอักษรบน Canvas ตามแนวที่แสดง</li>
+                <li>กดปุ่ม "ตรวจสอบ" เพื่อดูผลการเขียน (หรือกด Enter)</li>
+                <li>กดปุ่ม "ลองอีกครั้ง" เพื่อเริ่มใหม่ (หรือกด Escape)</li>
+                <li>สะสมคะแนนและเพิ่มระดับความเชี่ยวชาญ!</li>
+            </ul>
+            <div class="keyboard-shortcuts">
+                ⌨️ แป้นพิมพ์ลัด: ←/→ เปลี่ยนตัว | Enter ตรวจสอบ | Esc ล้าง | H คำใบ้ | Space ออกเสียง
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar" style="width: 0%;" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item" title="คะแนนรวมที่คุณสะสมได้">
+                <span class="stat-value" id="scoreValue">0</span>
+                <span class="stat-label">คะแนน</span>
+            </div>
+            <div class="stat-item" title="จำนวนตัวอักษรที่เรียนจบแล้ว">
+                <span class="stat-value" id="completedValue">0</span>
+                <span class="stat-label">เรียนแล้ว</span>
+            </div>
+            <div class="stat-item" title="เปอร์เซ็นต์ความถูกต้องของการเขียน">
+                <span class="stat-value" id="accuracyValue">0%</span>
+                <span class="stat-label">ความแม่นยำ</span>
+            </div>
+            <div class="stat-item" title="จำนวนครั้งที่เขียนถูกต่อเนื่อง">
+                <span class="stat-value" id="streakValue">0</span>
+                <span class="stat-label">ติดต่อกัน</span>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="alphabet-panel scrollbar">
+                <h3>🔤 เลือกตัวอักษร</h3>
+                <div class="alphabet-grid" id="alphabetGrid" role="list"></div>
+            </div>
+
+            <div class="practice-panel">
+                <div class="current-letter">
+                    <div class="letter-display" id="letterDisplay" aria-label="ตัวอักษรปัจจุบัน">ก</div>
+                    <button class="btn btn-info" id="pronounceBtn" aria-label="ออกเสียงตัวอักษร">🔊 ออกเสียง</button>
+                </div>
+
+                <div class="letter-info">
+                    <p><strong>ชื่อเสียง:</strong> <span id="letterName">กอ ไก่</span></p>
+                    <p><strong>หมวดหมู่:</strong> <span id="letterCategory">พยัญชนะกลาง</span></p>
+                    <p><strong>เสียง:</strong> <span id="letterSound">ก</span></p>
+                </div>
+
+                <div class="stroke-order">
+                    <h4>✏️ คำแนะนำการเขียน:</h4>
+                    <div class="stroke-tips" id="strokeTips"></div>
+                </div>
+
+                <div class="canvas-container">
+                    <button class="guide-toggle" id="guideToggle" aria-label="สลับแสดงซ่อนตัวอย่าง">👁️</button>
+                    <div class="guide-overlay" id="guideOverlay" aria-hidden="true">ก</div>
+                    <canvas id="drawingCanvas" width="500" height="500" role="img" aria-label="พื้นที่สำหรับฝึกเขียนอักษรไทย">
+                        <p>เบราว์เซอร์ของคุณไม่รองรับ Canvas กรุณาใช้เบราว์เซอร์ที่ทันสมัยกว่า</p>
+                    </canvas>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-primary" id="checkBtn" aria-label="ตรวจสอบการเขียน" disabled>
+                        <span aria-hidden="true">✓</span> ตรวจสอบ
+                    </button>
+                    <button class="btn btn-warning" id="clearBtn" aria-label="ล้างการเขียนและเริ่มใหม่">
+                        <span aria-hidden="true">🔄</span> ลองอีกครั้ง
+                    </button>
+                    <button class="btn hint-button" id="hintBtn" aria-label="แสดงคำใบ้">
+                        <span aria-hidden="true">💡</span> ดูคำใบ้
+                    </button>
+                    <button class="btn btn-success" id="nextBtn" aria-label="ไปตัวอักษรถัดไป" disabled>
+                        <span aria-hidden="true">→</span> ตัวถัดไป
+                    </button>
+                </div>
+
+                <div class="feedback-message" id="feedbackMessage" role="status" aria-live="polite" aria-atomic="true"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="completionModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-content">
+            <div class="trophy" aria-hidden="true">🏆</div>
+            <h2 id="modalTitle">ยินดีด้วย!</h2>
+            <p id="modalMessage">คุณเรียนจบทั้งหมดแล้ว!</p>
+            <p>คะแนนรวม: <strong id="finalScore">0</strong></p>
+            <button class="btn btn-primary" id="restartBtn" aria-label="เริ่มเกมใหม่">🔄 เริ่มใหม่</button>
+        </div>
+    </div>
+
+    <div class="celebration" id="celebration" aria-hidden="true"></div>
+
+    <script>
+        // Constants
+        const STORAGE_KEY = 'thai-alphabet-game-progress';
+        const ACCURACY_THRESHOLD = 0.6;
+        const MIN_POINTS_FOR_CHECK = 5;
+        const MIN_STROKE_LENGTH = 10;
+
+        // Thai Alphabet Data - พยัญชนะไทย 44 ตัว
+        const thaiAlphabet = [
+            { char: 'ก', name: 'กอ ไก่', sound: 'ก', category: 'พยัญชนะกลาง', tips: ['เริ่มจากวงกลมด้านบน', 'ลากเส้นตรงลงมา', 'เขียนหางด้านล่าง'] },
+            { char: 'ข', name: 'ขอ ไข่', sound: 'ข', category: 'พยัญชนะสูง', tips: ['เขียนวงกลมใหญ่', 'เติมหางด้านล่าง'] },
+            { char: 'ฃ', name: 'ฃอ ขวด', sound: 'ข', category: 'พยัญชนะสูง', tips: ['คล้ายตัว ข', 'มีหางงอเข้าด้านใน'] },
+            { char: 'ค', name: 'คอ ควาย', sound: 'ค', category: 'พยัญชนะต่ำ', tips: ['เขียนวงโค้งใหญ่', 'เส้นตรงตรงกลาง'] },
+            { char: 'ฅ', name: 'ฅอ คน', sound: 'ค', category: 'พยัญชนะต่ำ', tips: ['คล้าย ค', 'หางงอออกด้านนอก'] },
+            { char: 'ฆ', name: 'ฆอ ระฆัง', sound: 'ค', category: 'พยัญชนะต่ำ', tips: ['มีวงกลมด้านบน', 'เส้นตรงทะลุลงมา'] },
+            { char: 'ง', name: 'งอ งู', sound: 'ง', category: 'พยัญชนะต่ำ', tips: ['เขียนหัวโค้ง', 'หางโค้งลง'] },
+            { char: 'จ', name: 'จอ จาน', sound: 'จ', category: 'พยัญชนะกลาง', tips: ['วงกลมด้านบน', 'หางตรงลงมา', 'โค้งท้าย'] },
+            { char: 'ฉ', name: 'ฉอ ฉิ่ง', sound: 'ฉ', category: 'พยัญชนะสูง', tips: ['ตัวยาว', 'มีหลายส่วน'] },
+            { char: 'ช', name: 'ชอ ช้าง', sound: 'ช', category: 'พยัญชนะต่ำ', tips: ['คล้ายตัว จ', 'มีจุดข้างบน'] },
+            { char: 'ซ', name: 'ซอ โซ่', sound: 'ซ', category: 'พยัญชนะต่ำ', tips: ['เหมือน ช', 'ไม่มีจุด'] },
+            { char: 'ฌ', name: 'ฌอ เฌอ', sound: 'ช', category: 'พยัญชนะต่ำ', tips: ['คล้ายตัว ช', 'มีลูกโป่ง'] },
+            { char: 'ญ', name: 'ญอ หญิง', sound: 'ย', category: 'พยัญชนะต่ำ', tips: ['หัวโค้ง', 'ขีดเส้น 2 เส้น'] },
+            { char: 'ฎ', name: 'ฎอ ชฎา', sound: 'ด', category: 'พยัญชนะกลาง', tips: ['วงกลมใหญ่', 'เส้นตรงข้าม'] },
+            { char: 'ฏ', name: 'ฏอ ปฏัก', sound: 'ต', category: 'พยัญชนะกลาง', tips: ['คล้าย ฎ', 'รูปทรงต่างกัน'] },
+            { char: 'ฐ', name: 'ฐอ ฐาน', sound: 'ฐ', category: 'พยัญชนะสูง', tips: ['มีวงกลม', 'เส้นทะลุ'] },
+            { char: 'ฑ', name: 'ฑอ มณโฑ', sound: 'ท', category: 'พยัญชนะต่ำ', tips: ['รูปพิเศษ', 'ดูจากตัวอย่าง'] },
+            { char: 'ฒ', name: 'ฒอ ผู้เฒ่า', sound: 'ท', category: 'พยัญชนะต่ำ', tips: ['คล้าย ฑ', 'ส่วนบนต่าง'] },
+            { char: 'ณ', name: 'ณอ เณร', sound: 'น', category: 'พยัญชนะต่ำ', tips: ['หัวกลม', 'หางยาว'] },
+            { char: 'ด', name: 'ดอ เด็ก', sound: 'ด', category: 'พยัญชนะกลาง', tips: ['วงกลม', 'หางตรง'] },
+            { char: 'ต', name: 'ตอ เต่า', sound: 'ต', category: 'พยัญชนะกลาง', tips: ['รูปสี่เหลี่ยม', 'หางตรง'] },
+            { char: 'ถ', name: 'ถอ ถุง', sound: 'ถ', category: 'พยัญชนะสูง', tips: ['คล้าย ต', 'มีขีดเล็ก'] },
+            { char: 'ท', name: 'ทอ ทหาร', sound: 'ท', category: 'พยัญชนะต่ำ', tips: ['วงกลม', 'ขีดทะลุ'] },
+            { char: 'ธ', name: 'ธอ ธง', sound: 'ท', category: 'พยัญชนะต่ำ', tips: ['คล้าย ท', 'มีวงเล็ก'] },
+            { char: 'น', name: 'นอ หนู', sound: 'น', category: 'พยัญชนะต่ำ', tips: ['หัวโค้ง', 'หางโค้ง'] },
+            { char: 'บ', name: 'บอ ใบไม้', sound: 'บ', category: 'พยัญชนะกลาง', tips: ['วงกลม', 'หางด้านล่าง'] },
+            { char: 'ป', name: 'ปอ ปลา', sound: 'ป', category: 'พยัญชนะกลาง', tips: ['หัวแหลม', 'หางตรง'] },
+            { char: 'ผ', name: 'ผอ ผึ้ง', sound: 'ผ', category: 'พยัญชนะสูง', tips: ['มีจุดบน', 'หางยาว'] },
+            { char: 'ฝ', name: 'ฝอ ฝา', sound: 'ฝ', category: 'พยัญชนะสูง', tips: ['คล้าย ผ', 'มี 3 จุด'] },
+            { char: 'พ', name: 'พอ พาน', sound: 'พ', category: 'พยัญชนะต่ำ', tips: ['หัวกลม', 'เส้นตรง'] },
+            { char: 'ฟ', name: 'ฟอ ฟัน', sound: 'ฟ', category: 'พยัญชนะต่ำ', tips: ['คล้าย พ', 'รูปทรงต่าง'] },
+            { char: 'ภ', name: 'ภอ สำเภา', sound: 'พ', category: 'พยัญชนะต่ำ', tips: ['มีวงกลม 2 วง', 'ขีดทะลุ'] },
+            { char: 'ม', name: 'มอ ม้า', sound: 'ม', category: 'พยัญชนะต่ำ', tips: ['รูปคล้ายหัวใจ', 'ขีดข้าม'] },
+            { char: 'ย', name: 'ยอ ยักษ์', sound: 'ย', category: 'พยัญชนะต่ำ', tips: ['หัวโค้ง', 'หางยาวลง'] },
+            { char: 'ร', name: 'รอ เรือ', sound: 'ร', category: 'พยัญชนะต่ำ', tips: ['วงกลม', 'หางงอ'] },
+            { char: 'ล', name: 'ลอ ลิง', sound: 'ล', category: 'พยัญชนะต่ำ', tips: ['หัวกลม', 'หางโค้งยาว'] },
+            { char: 'ว', name: 'วอ แหวน', sound: 'ว', category: 'พยัญชนะต่ำ', tips: ['รูปโค้ง', 'หางโค้ง'] },
+            { char: 'ศ', name: 'ศอ ศาลา', sound: 'ส', category: 'พยัญชนะสูง', tips: ['3 ส่วน', 'ยอดแหลม'] },
+            { char: 'ษ', name: 'ษอ ฤๅษี', sound: 'ส', category: 'พยัญชนะสูง', tips: ['คล้าย ศ', 'รูปทรงต่าง'] },
+            { char: 'ส', name: 'สอ เสือ', sound: 'ส', category: 'พยัญชนะสูง', tips: ['โค้งหลายส่วน', 'ยอดแหลม'] },
+            { char: 'ห', name: 'หอ หีบ', sound: 'ห', category: 'พยัญชนะสูง', tips: ['รูปสี่เหลี่ยม', 'มีหาง'] },
+            { char: 'ฬ', name: 'ฬอ จุฬา', sound: 'ล', category: 'พยัญชนะต่ำ', tips: ['วงกลมเล็ก', 'ขีดยาว'] },
+            { char: 'อ', name: 'ออ่ อ่าง', sound: 'อ', category: 'พยัญชนะกลาง', tips: ['วงกลมใหญ่', 'เส้นตรง'] },
+            { char: 'ฮ', name: 'ฮอ นกฮูก', sound: 'ฮ', category: 'พยัญชนะต่ำ', tips: ['คล้าย ห', 'มีจุดเพิ่ม'] }
+        ];
+
+        // Game State
+        class GameState {
+            constructor() {
+                this.currentLetterIndex = 0;
+                this.score = 0;
+                this.completedLetters = new Set();
+                this.streak = 0;
+                this.totalAttempts = 0;
+                this.correctAttempts = 0;
+                this.soundEnabled = true;
+                this.guideVisible = true;
+            }
+
+            reset() {
+                this.currentLetterIndex = 0;
+                this.score = 0;
+                this.completedLetters.clear();
+                this.streak = 0;
+                this.totalAttempts = 0;
+                this.correctAttempts = 0;
+            }
+
+            getAccuracy() {
+                return this.totalAttempts > 0
+                    ? Math.round((this.correctAttempts / this.totalAttempts) * 100)
+                    : 0;
+            }
+
+            getProgress() {
+                return (this.completedLetters.size / thaiAlphabet.length) * 100;
+            }
+
+            getCurrentLevel() {
+                const completed = this.completedLetters.size;
+                if (completed >= 40) return { name: 'ปรมาจารย์', icon: '🏆' };
+                if (completed >= 30) return { name: 'ผู้เชี่ยวชาญ', icon: '⭐' };
+                if (completed >= 20) return { name: 'ชำนาญ', icon: '🌟' };
+                if (completed >= 10) return { name: 'กำลังดี', icon: '👍' };
+                return { name: 'เริ่มต้น', icon: '' };
+            }
+        }
+
+        // Audio Manager (fixes memory leak)
+        class AudioManager {
+            constructor() {
+                this.audioContext = null;
+            }
+
+            init() {
+                if (!this.audioContext && (window.AudioContext || window.webkitAudioContext)) {
+                    try {
+                        this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    } catch (error) {
+                        console.error('Failed to create AudioContext:', error);
+                    }
+                }
+                return this.audioContext;
+            }
+
+            playSound(type) {
+                if (!gameState.soundEnabled) return;
+
+                try {
+                    const audioContext = this.init();
+                    if (!audioContext) return;
+
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+
+                    if (type === 'success') {
+                        oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime);
+                        oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1);
+                        oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2);
+                    } else if (type === 'error') {
+                        oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+                    }
+
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                } catch (error) {
+                    console.error('Failed to play sound:', error);
+                }
+            }
+
+            pronounceLetter(text) {
+                if (!gameState.soundEnabled) return;
+
+                try {
+                    if ('speechSynthesis' in window) {
+                        // Cancel any ongoing speech
+                        speechSynthesis.cancel();
+
+                        const utterance = new SpeechSynthesisUtterance(text);
+                        utterance.lang = 'th-TH';
+                        utterance.rate = 0.8;
+
+                        utterance.onerror = (event) => {
+                            console.error('Speech synthesis error:', event);
+                        };
+
+                        speechSynthesis.speak(utterance);
+                    }
+                    this.playSound('success');
+                } catch (error) {
+                    console.error('Failed to pronounce:', error);
+                }
+            }
+        }
+
+        // Drawing Validator (replaces random validation)
+        class DrawingValidator {
+            constructor(canvas) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+            }
+
+            validate(strokes) {
+                if (strokes.length === 0) {
+                    return { valid: false, score: 0, message: 'ยังไม่ได้วาดอะไรเลย 😊' };
+                }
+
+                // Check minimum stroke count
+                const totalPoints = strokes.flat().length;
+                if (totalPoints < MIN_STROKE_LENGTH) {
+                    return { valid: false, score: 0, message: 'ลองวาดให้มากกว่านี้นะ!' };
+                }
+
+                // Calculate coverage
+                const coverage = this.calculateCoverage(strokes);
+                if (coverage < 0.05) {
+                    return { valid: false, score: 0, message: 'วาดให้ใหญ่ขึ้นหน่อย 📝' };
+                }
+
+                // Calculate smoothness
+                const smoothness = this.calculateSmoothness(strokes);
+
+                // Calculate complexity (number of direction changes)
+                const complexity = this.calculateComplexity(strokes);
+
+                // Final score (weighted average)
+                const score = Math.floor(
+                    (coverage * 40) +
+                    (smoothness * 40) +
+                    (complexity * 20)
+                );
+
+                return {
+                    valid: score >= 60,
+                    score: score,
+                    message: score >= 60 ? 'ยอดเยี่ยม! 🎉' : 'ลองอีกครั้งนะ! คุณทำได้ 💪',
+                    coverage,
+                    smoothness,
+                    complexity
+                };
+            }
+
+            calculateCoverage(strokes) {
+                const points = strokes.flat();
+                if (points.length === 0) return 0;
+
+                const xs = points.map(p => p.x);
+                const ys = points.map(p => p.y);
+
+                const width = Math.max(...xs) - Math.min(...xs);
+                const height = Math.max(...ys) - Math.min(...ys);
+
+                const drawingArea = width * height;
+                const canvasArea = this.canvas.width * this.canvas.height;
+
+                // Ideal coverage is 30-60% of canvas
+                const coverage = drawingArea / canvasArea;
+                if (coverage < 0.3) return coverage / 0.3;
+                if (coverage > 0.6) return 1 - ((coverage - 0.6) / 0.4);
+                return 1;
+            }
+
+            calculateSmoothness(strokes) {
+                let totalDistance = 0;
+                let pointCount = 0;
+
+                for (const stroke of strokes) {
+                    for (let i = 1; i < stroke.length; i++) {
+                        const dx = stroke[i].x - stroke[i-1].x;
+                        const dy = stroke[i].y - stroke[i-1].y;
+                        totalDistance += Math.sqrt(dx * dx + dy * dy);
+                        pointCount++;
+                    }
+                }
+
+                const avgDistance = pointCount > 0 ? totalDistance / pointCount : 0;
+
+                // Ideal average distance is 5-15 pixels
+                if (avgDistance < 5) return avgDistance / 5;
+                if (avgDistance > 15) return Math.max(0, 1 - ((avgDistance - 15) / 20));
+                return 1;
+            }
+
+            calculateComplexity(strokes) {
+                let directionChanges = 0;
+
+                for (const stroke of strokes) {
+                    for (let i = 2; i < stroke.length; i++) {
+                        const angle1 = Math.atan2(
+                            stroke[i-1].y - stroke[i-2].y,
+                            stroke[i-1].x - stroke[i-2].x
+                        );
+                        const angle2 = Math.atan2(
+                            stroke[i].y - stroke[i-1].y,
+                            stroke[i].x - stroke[i-1].x
+                        );
+
+                        const angleDiff = Math.abs(angle2 - angle1);
+                        if (angleDiff > Math.PI / 4) { // 45 degrees
+                            directionChanges++;
+                        }
+                    }
+                }
+
+                // Thai letters typically have 2-10 direction changes
+                return Math.min(directionChanges / 10, 1);
+            }
+        }
+
+        // Progress Manager (localStorage)
+        class ProgressManager {
+            save(gameState) {
+                try {
+                    const data = {
+                        score: gameState.score,
+                        completedLetters: Array.from(gameState.completedLetters),
+                        totalAttempts: gameState.totalAttempts,
+                        correctAttempts: gameState.correctAttempts,
+                        lastPlayed: new Date().toISOString()
+                    };
+
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                    return true;
+                } catch (error) {
+                    console.error('Failed to save progress:', error);
+                    return false;
+                }
+            }
+
+            load() {
+                try {
+                    const data = localStorage.getItem(STORAGE_KEY);
+                    if (!data) return null;
+
+                    const parsed = JSON.parse(data);
+                    return {
+                        ...parsed,
+                        completedLetters: new Set(parsed.completedLetters)
+                    };
+                } catch (error) {
+                    console.error('Failed to load progress:', error);
+                    return null;
+                }
+            }
+
+            clear() {
+                try {
+                    localStorage.removeItem(STORAGE_KEY);
+                    return true;
+                } catch (error) {
+                    console.error('Failed to clear progress:', error);
+                    return false;
+                }
+            }
+        }
+
+        // Initialize managers
+        const gameState = new GameState();
+        const audioManager = new AudioManager();
+        const progressManager = new ProgressManager();
+
+        // Canvas variables
+        let canvas, ctx, validator;
+        let isDrawing = false;
+        let drawnPoints = [];
+
+        // Debounce utility
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func.apply(this, args), wait);
+            };
+        }
+
+        // Initialize Game
+        function initGame() {
+            // Get canvas
+            canvas = document.getElementById('drawingCanvas');
+            ctx = canvas?.getContext('2d');
+
+            if (!ctx) {
+                console.error('Canvas not supported');
+                alert('เบราว์เซอร์ของคุณไม่รองรับ Canvas กรุณาใช้เบราว์เซอร์ที่ทันสมัยกว่า');
+                return;
+            }
+
+            // Setup canvas style
+            ctx.lineWidth = 8;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = '#667eea';
+
+            // Initialize validator
+            validator = new DrawingValidator(canvas);
+
+            // Load saved progress
+            const savedProgress = progressManager.load();
+            if (savedProgress) {
+                gameState.score = savedProgress.score;
+                gameState.completedLetters = savedProgress.completedLetters;
+                gameState.totalAttempts = savedProgress.totalAttempts;
+                gameState.correctAttempts = savedProgress.correctAttempts;
+            }
+
+            // Check if instructions have been seen
+            const instructionsSeen = localStorage.getItem('instructions-seen');
+            if (!instructionsSeen) {
+                document.getElementById('instructions').classList.add('expanded');
+                document.getElementById('instructions').setAttribute('aria-expanded', 'true');
+            }
+
+            renderAlphabetGrid();
+            loadLetter(0);
+            updateStats();
+            setupEventListeners();
+            resizeCanvas();
+        }
+
+        // Render Alphabet Grid
+        function renderAlphabetGrid() {
+            const grid = document.getElementById('alphabetGrid');
+            grid.innerHTML = '';
+
+            thaiAlphabet.forEach((letter, index) => {
+                const item = document.createElement('div');
+                item.className = 'alphabet-item';
+                item.textContent = letter.char;
+                item.setAttribute('role', 'button');
+                item.setAttribute('tabindex', '0');
+                item.setAttribute('aria-label', letter.name);
+
+                item.onclick = () => loadLetter(index);
+                item.onkeydown = (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        loadLetter(index);
+                    }
+                };
+
+                if (index === gameState.currentLetterIndex) {
+                    item.classList.add('active');
+                    item.setAttribute('aria-current', 'true');
+                }
+                if (gameState.completedLetters.has(index)) {
+                    item.classList.add('completed');
+                }
+
+                grid.appendChild(item);
+            });
+        }
+
+        // Load Letter
+        function loadLetter(index) {
+            if (index < 0 || index >= thaiAlphabet.length) {
+                console.error('Invalid letter index:', index);
+                return;
+            }
+
+            gameState.currentLetterIndex = index;
+            const letter = thaiAlphabet[index];
+
+            document.getElementById('letterDisplay').textContent = letter.char;
+            document.getElementById('guideOverlay').textContent = letter.char;
+            document.getElementById('letterName').textContent = letter.name;
+            document.getElementById('letterCategory').textContent = letter.category;
+            document.getElementById('letterSound').textContent = letter.sound;
+
+            const tipsContainer = document.getElementById('strokeTips');
+            tipsContainer.innerHTML = '';
+            letter.tips.forEach(tip => {
+                const tipElement = document.createElement('div');
+                tipElement.className = 'stroke-tip';
+                tipElement.textContent = tip;
+                tipsContainer.appendChild(tipElement);
+            });
+
+            clearCanvas();
+            renderAlphabetGrid();
+            hideFeedback();
+            updateLevelBadge();
+        }
+
+        // Canvas Drawing
+        function startDrawing(e) {
+            e.preventDefault();
+            isDrawing = true;
+            const pos = getMousePos(e);
+            drawnPoints.push([pos]);
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+
+            // Enable check button
+            document.getElementById('checkBtn').disabled = false;
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+
+            const pos = getMousePos(e);
+            drawnPoints[drawnPoints.length - 1].push(pos);
+
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+        }
+
+        function stopDrawing(e) {
+            if (isDrawing) {
+                e?.preventDefault();
+                isDrawing = false;
+            }
+        }
+
+        function getMousePos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.clientX || (e.touches && e.touches[0]?.clientX) || 0;
+            const clientY = e.clientY || (e.touches && e.touches[0]?.clientY) || 0;
+
+            return {
+                x: (clientX - rect.left) * (canvas.width / rect.width),
+                y: (clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawnPoints = [];
+            hideFeedback();
+
+            // Disable check and next buttons
+            document.getElementById('checkBtn').disabled = true;
+            document.getElementById('nextBtn').disabled = true;
+        }
+
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            const maxSize = Math.min(container.clientWidth - 40, 500);
+
+            // Store current drawing
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+            // Resize
+            canvas.style.width = maxSize + 'px';
+            canvas.style.height = maxSize + 'px';
+
+            // Restore drawing
+            ctx.putImageData(imageData, 0, 0);
+
+            // Restore style
+            ctx.lineWidth = 8;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = '#667eea';
+        }
+
+        // Check Drawing
+        function checkDrawing() {
+            gameState.totalAttempts++;
+
+            const result = validator.validate(drawnPoints);
+
+            if (result.valid) {
+                gameState.correctAttempts++;
+                gameState.streak++;
+                const points = result.score + (gameState.streak * 10);
+                gameState.score += points;
+
+                gameState.completedLetters.add(gameState.currentLetterIndex);
+                showFeedback(`${result.message} +${points} คะแนน`, true);
+                celebrate();
+                audioManager.playSound('success');
+
+                // Enable next button
+                document.getElementById('nextBtn').disabled = false;
+
+                // Save progress
+                progressManager.save(gameState);
+
+                // Auto move to next after success (after delay)
+                setTimeout(() => {
+                    if (gameState.currentLetterIndex < thaiAlphabet.length - 1) {
+                        // Don't auto-advance, let user click next
+                        // nextLetter();
+                    } else {
+                        showCompletionModal();
+                    }
+                }, 2000);
+            } else {
+                gameState.streak = 0;
+                showFeedback(result.message, false);
+                audioManager.playSound('error');
+
+                // Save progress
+                progressManager.save(gameState);
+            }
+
+            updateStats();
+        }
+
+        // Navigation
+        function nextLetter() {
+            if (gameState.currentLetterIndex < thaiAlphabet.length - 1) {
+                loadLetter(gameState.currentLetterIndex + 1);
+            }
+        }
+
+        function previousLetter() {
+            if (gameState.currentLetterIndex > 0) {
+                loadLetter(gameState.currentLetterIndex - 1);
+            }
+        }
+
+        // Feedback
+        function showFeedback(message, isSuccess) {
+            const feedback = document.getElementById('feedbackMessage');
+            feedback.textContent = message;
+            feedback.className = 'feedback-message ' + (isSuccess ? 'success' : 'error');
+
+            // Auto-hide after 3 seconds
+            setTimeout(hideFeedback, 3000);
+        }
+
+        function hideFeedback() {
+            const feedback = document.getElementById('feedbackMessage');
+            feedback.className = 'feedback-message';
+        }
+
+        // Stats
+        function updateStats() {
+            document.getElementById('scoreValue').textContent = gameState.score;
+            document.getElementById('completedValue').textContent = gameState.completedLetters.size;
+            document.getElementById('streakValue').textContent = gameState.streak;
+            document.getElementById('accuracyValue').textContent = gameState.getAccuracy() + '%';
+
+            const progress = gameState.getProgress();
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = progress + '%';
+            progressBar.textContent = Math.round(progress) + '%';
+            progressBar.setAttribute('aria-valuenow', Math.round(progress));
+        }
+
+        function updateLevelBadge() {
+            const badge = document.getElementById('levelBadge');
+            const level = gameState.getCurrentLevel();
+            badge.textContent = `ระดับ: ${level.name} ${level.icon}`;
+        }
+
+        // Celebration
+        function celebrate() {
+            const celebration = document.getElementById('celebration');
+            const colors = ['#f44336', '#e91e63', '#9c27b0', '#3f51b5', '#2196f3', '#00bcd4', '#4caf50', '#ffeb3b', '#ff9800'];
+
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                    celebration.appendChild(confetti);
+
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 50);
+            }
+        }
+
+        // Sound
+        function toggleSound() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            document.getElementById('soundToggle').textContent = gameState.soundEnabled ? '🔊' : '🔇';
+            document.getElementById('soundToggle').setAttribute('aria-label',
+                gameState.soundEnabled ? 'ปิดเสียง' : 'เปิดเสียง'
+            );
+        }
+
+        function pronounceLetter() {
+            const letter = thaiAlphabet[gameState.currentLetterIndex];
+            audioManager.pronounceLetter(letter.name);
+        }
+
+        // Hint
+        function showHint() {
+            const overlay = document.getElementById('guideOverlay');
+            overlay.style.opacity = '0.7';
+            overlay.style.fontSize = '14em';
+
+            setTimeout(() => {
+                if (gameState.guideVisible) {
+                    overlay.style.opacity = '0.3';
+                    overlay.style.fontSize = '12em';
+                }
+            }, 2000);
+
+            audioManager.playSound('success');
+        }
+
+        // Guide Toggle
+        function toggleGuide() {
+            gameState.guideVisible = !gameState.guideVisible;
+            const overlay = document.getElementById('guideOverlay');
+            overlay.classList.toggle('hidden');
+            document.getElementById('guideToggle').textContent = gameState.guideVisible ? '👁️' : '👁️‍🗨️';
+        }
+
+        // Instructions Toggle
+        function toggleInstructions() {
+            const instructions = document.getElementById('instructions');
+            const isExpanded = instructions.classList.toggle('expanded');
+            instructions.setAttribute('aria-expanded', isExpanded);
+
+            if (isExpanded) {
+                localStorage.removeItem('instructions-seen');
+            } else {
+                localStorage.setItem('instructions-seen', 'true');
+            }
+        }
+
+        // Modal
+        function showCompletionModal() {
+            const modal = document.getElementById('completionModal');
+            document.getElementById('modalMessage').textContent =
+                `คุณเรียนจบอักษรไทยทั้งหมด ${thaiAlphabet.length} ตัวแล้ว! 🎊`;
+            document.getElementById('finalScore').textContent = gameState.score;
+            modal.classList.add('show');
+            celebrate();
+
+            // Focus management
+            setTimeout(() => {
+                document.getElementById('restartBtn').focus();
+            }, 100);
+        }
+
+        function hideModal() {
+            document.getElementById('completionModal').classList.remove('show');
+        }
+
+        function restartGame() {
+            if (confirm('คุณแน่ใจหรือว่าต้องการเริ่มใหม่? ความคืบหน้าทั้งหมดจะถูกล้าง')) {
+                gameState.reset();
+                progressManager.clear();
+                hideModal();
+                loadLetter(0);
+                updateStats();
+                celebrate();
+            }
+        }
+
+        // Event Listeners
+        function setupEventListeners() {
+            // Canvas events
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+
+            // Touch events
+            canvas.addEventListener('touchstart', startDrawing, { passive: false });
+            canvas.addEventListener('touchmove', draw, { passive: false });
+            canvas.addEventListener('touchend', stopDrawing, { passive: false });
+
+            // Button events
+            document.getElementById('checkBtn').addEventListener('click', checkDrawing);
+            document.getElementById('clearBtn').addEventListener('click', clearCanvas);
+            document.getElementById('nextBtn').addEventListener('click', nextLetter);
+            document.getElementById('pronounceBtn').addEventListener('click', pronounceLetter);
+            document.getElementById('hintBtn').addEventListener('click', showHint);
+            document.getElementById('soundToggle').addEventListener('click', toggleSound);
+            document.getElementById('restartBtn').addEventListener('click', restartGame);
+            document.getElementById('guideToggle').addEventListener('click', toggleGuide);
+
+            // Instructions toggle
+            const instructions = document.getElementById('instructions');
+            instructions.addEventListener('click', toggleInstructions);
+            instructions.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleInstructions();
+                }
+            });
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                // Don't trigger if user is typing in an input
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+                if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    nextLetter();
+                }
+                if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    previousLetter();
+                }
+                if (e.key === 'Enter' && !document.getElementById('checkBtn').disabled) {
+                    e.preventDefault();
+                    checkDrawing();
+                }
+                if (e.key === 'Escape' || e.key === 'c' || e.key === 'C') {
+                    e.preventDefault();
+                    clearCanvas();
+                }
+                if (e.key === 'h' || e.key === 'H') {
+                    e.preventDefault();
+                    showHint();
+                }
+                if (e.key === ' ') {
+                    e.preventDefault();
+                    pronounceLetter();
+                }
+            });
+
+            // Window resize (debounced)
+            window.addEventListener('resize', debounce(resizeCanvas, 250));
+
+            // Save progress before leaving
+            window.addEventListener('beforeunload', () => {
+                progressManager.save(gameState);
+            });
+        }
+
+        // Start Game
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
